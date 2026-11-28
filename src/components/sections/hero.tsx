@@ -480,18 +480,18 @@ function StageCardBody({ index }: { index: number }) {
   return (
     <div className="flex flex-col gap-1 w-full">
       {/* Row 1: Header (Number + Category Icon + Stage Title) */}
-      <div className="flex items-center gap-1.5 min-w-0 w-full">
+      <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 w-full">
         <span className="text-[10px] xl:text-[11px] font-semibold tabular-nums text-ink-3 shrink-0">
           {String(index + 1).padStart(2, "0")}
         </span>
-        <h4 className="flex items-center gap-1 xl:gap-1.5 text-[11px] xl:text-[12px] font-semibold text-ink whitespace-nowrap">
+        <h4 className="flex items-center gap-1 xl:gap-1.5 text-[10.5px] sm:text-[11px] xl:text-[12px] font-semibold text-ink min-w-0 truncate">
           {CategoryIcon && (
             <CategoryIcon
               size={12}
               className={isMain ? "text-electric shrink-0" : "text-ink-3 shrink-0"}
             />
           )}
-          <span>{stage.title}</span>
+          <span className="truncate">{stage.title}</span>
         </h4>
       </div>
 
@@ -718,7 +718,7 @@ export function HeroSection() {
     <section
       id="hero"
       aria-label="WIZZO Solutions Hero"
-      className="relative isolate min-h-0 lg:min-h-[85svh] flex flex-col justify-center overflow-hidden pt-16 pb-6 sm:pt-24 sm:pb-12 md:pt-26 md:pb-14 lg:pt-32 lg:pb-18 xl:pt-36 xl:pb-22"
+      className="relative isolate min-h-0 lg:min-h-[85svh] flex flex-col justify-center overflow-hidden pt-20 pb-5 sm:pt-24 sm:pb-12 md:pt-26 md:pb-14 lg:pt-32 lg:pb-18 xl:pt-36 xl:pb-22"
     >
       {/* ------------------------------------------------------------------ */}
       {/* BACKGROUND FLOORS: Perspective Diamond Grid & Cursor Spotlight     */}
@@ -745,7 +745,7 @@ export function HeroSection() {
       </div>
 
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-5 sm:gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] lg:gap-12 xl:gap-16 2xl:gap-20">
+        <div className="grid items-center gap-3 sm:gap-6 md:gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] lg:gap-12 xl:gap-16 2xl:gap-20">
           {/* ---------------------------------------------------------------- */}
           {/* LEFT COLUMN: Outcome Headline, Copy, 3D Flip CTAs & Metrics       */}
           {/* ---------------------------------------------------------------- */}
@@ -855,18 +855,18 @@ export function HeroSection() {
           {/* RIGHT COLUMN: 3D ISOMETRIC CORE & EXPANDABLE STAGE CARDS         */}
           {/* ---------------------------------------------------------------- */}
           <div
-            className="relative flex items-center justify-center lg:justify-end select-none w-full mt-1 sm:mt-4 lg:mt-0"
+            className="relative flex items-center justify-center lg:justify-end select-none w-full mt-0 md:mt-2 lg:mt-0"
             onPointerMove={handlePointerMove}
             onPointerLeave={handlePointerLeave}
           >
             {/* Tilted 3D Container */}
-            <div className="relative w-full aspect-square max-w-[260px] sm:max-w-[420px] md:max-w-[500px] lg:max-w-[460px] xl:max-w-[580px] 2xl:max-w-[650px]">
+            <div className="relative flex items-center justify-center w-full h-[185px] sm:h-[230px] max-w-[320px] sm:max-w-[400px] md:block md:h-auto md:aspect-square md:max-w-[500px] lg:max-w-[460px] xl:max-w-[580px] 2xl:max-w-[650px]">
               <motion.div
                 style={{
                   rotateX: reduce ? 0 : rotateXSpring,
                   rotateY: reduce ? 0 : rotateYSpring,
                 }}
-                className="n3-float relative size-full [perspective:1400px] [transform-style:preserve-3d]"
+                className="n3-float relative size-[280px] sm:size-[340px] md:size-full scale-[1.18] sm:scale-[1.1] md:scale-100 [perspective:1400px] [transform-style:preserve-3d]"
               >
                 {/* 1. Technical Backdrop SVG: Crosshairs, Axes & Orbit Lines */}
                 <svg
@@ -1059,8 +1059,8 @@ export function HeroSection() {
         {/* ------------------------------------------------------------------ */}
         {/* MOBILE STAGE LIST: Clean Responsive Grid for Screen Widths < 768px */}
         {/* ------------------------------------------------------------------ */}
-        <div className="mt-4 block md:hidden">
-          <div className="mb-2.5 flex items-center justify-between">
+        <div className="mt-2 block md:hidden">
+          <div className="mb-2 flex items-center justify-between">
             <h3 className="text-xs sm:text-sm font-semibold text-ink">5-Layer Architecture Engine</h3>
             <span className="text-[11px] text-electric font-medium">Interactive Stages</span>
           </div>
@@ -1069,7 +1069,7 @@ export function HeroSection() {
               <div
                 key={stage.title}
                 className={cn(
-                  "n3-stage-card p-2.5",
+                  "n3-stage-card min-w-0 p-2 sm:p-2.5",
                   idx === STAGES.length - 1 && "col-span-2",
                   stage.main && "border-electric/50 shadow-xs"
                 )}

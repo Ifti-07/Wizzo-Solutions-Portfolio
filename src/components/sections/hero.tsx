@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import {
   motion,
+  AnimatePresence,
   useMotionValue,
   useSpring,
   useTransform,
@@ -323,6 +324,7 @@ const STAGES = [
     title: "Connected Sources",
     items: ["Apps", "Documents", "Business Data"],
     apps: ["Slack", "GitHub", "Salesforce"],
+    description: "Ingests live events, repositories, CRM records, and enterprise documents via resilient connectors.",
     icon: "sources",
     side: "right" as const,
   },
@@ -330,6 +332,7 @@ const STAGES = [
     title: "Business Context",
     items: ["Knowledge", "Memory", "User Context"],
     apps: ["Google Drive", "Notion", "Google Sheets"],
+    description: "Indexes organizational knowledge, permissions, and historical state into structured memory.",
     icon: "context",
     side: "left" as const,
   },
@@ -337,6 +340,7 @@ const STAGES = [
     title: "AI Intelligence",
     items: ["Reasoning", "Analysis", "Decisions"],
     apps: ["OpenAI", "Gemini", "Claude"],
+    description: "Applies multi-model reasoning, semantic analysis, and policy-aware decision routing.",
     icon: "ai",
     side: "right" as const,
     main: true,
@@ -345,6 +349,7 @@ const STAGES = [
     title: "Workflow Automation",
     items: ["Triggers", "Actions", "Processes"],
     apps: ["Zapier", "Slack", "Airtable"],
+    description: "Orchestrates deterministic triggers, approvals, and cross-system API executions.",
     icon: "automation",
     side: "left" as const,
   },
@@ -352,6 +357,7 @@ const STAGES = [
     title: "Business Outcomes",
     items: ["Reports", "Insights", "Results"],
     apps: ["Notion", "Google Sheets", "Google Analytics"],
+    description: "Delivers measurable operational velocity, executive reporting, and auditable results.",
     icon: "outcomes",
     side: "right" as const,
   },
@@ -445,10 +451,14 @@ function CoreTopLogo({ x, y }: { x: number; y: number }) {
 function Plate({
   index,
   progress,
+  active = false,
+  dimmed = false,
   children,
 }: {
   index: number;
   progress: MotionValue<number>;
+  active?: boolean;
+  dimmed?: boolean;
   children: React.ReactNode;
 }) {
   const y = useTransform(progress, (p) => plateY(index, p));
@@ -457,7 +467,10 @@ function Plate({
   const slab = SLABS_E[index];
 
   return (
-    <motion.g style={{ y, scale }}>
+    <motion.g
+      style={{ y, scale, opacity: dimmed ? 0.52 : 1 }}
+      transition={{ duration: 0.2 }}
+    >
       {index > 0 && (
         <motion.path
           d={topPath(slab, -6, CENTER_X, slab.depth + 34)}
@@ -467,12 +480,27 @@ function Plate({
         />
       )}
       {children}
+      {active && (
+        <path
+          d={topPath(slab, 2)}
+          fill="none"
+          stroke="var(--electric)"
+          strokeWidth="2.5"
+          opacity="0.95"
+        />
+      )}
     </motion.g>
   );
 }
 
 // Stage Card Body component (unified layout for all 5 stages, no badges)
-function StageCardBody({ index }: { index: number }) {
+function StageCardBody({
+  index,
+  isActive = false,
+}: {
+  index: number;
+  isActive?: boolean;
+}) {
   const stage = STAGES[index];
   const isMain = stage.main;
   const CategoryIcon = STAGE_CATEGORY_ICONS[stage.icon || "sources"];
@@ -481,14 +509,21 @@ function StageCardBody({ index }: { index: number }) {
     <div className="flex flex-col gap-1 w-full">
       {/* Row 1: Header (Number + Category Icon + Stage Title) */}
       <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 w-full">
-        <span className="text-[10px] xl:text-[11px] font-semibold tabular-nums text-ink-3 shrink-0">
+        <span
+          className={cn(
+            "text-[10px] xl:text-[11px] font-semibold tabular-nums shrink-0 transition-colors",
+            isActive ? "text-electric" : "text-ink-3"
+          )}
+        >
           {String(index + 1).padStart(2, "0")}
         </span>
         <h4 className="flex items-center gap-1 xl:gap-1.5 text-[10.5px] sm:text-[11px] xl:text-[12px] font-semibold text-ink min-w-0 truncate">
           {CategoryIcon && (
             <CategoryIcon
               size={12}
-              className={isMain ? "text-electric shrink-0" : "text-ink-3 shrink-0"}
+              className={
+                isActive || isMain ? "text-electric shrink-0" : "text-ink-3 shrink-0"
+              }
             />
           )}
           <span className="truncate">{stage.title}</span>
@@ -712,6 +747,12 @@ export function HeroSection() {
     mouseY.set(0);
     setIsExploded(false);
     setHoveredIndex(null);
+  };
+
+  const handleMobileLayerToggle = (idx: number) => {
+    const next = hoveredIndex === idx ? null : idx;
+    setHoveredIndex(next);
+    setIsExploded(next !== null);
   };
 
   return (
@@ -964,7 +1005,12 @@ export function HeroSection() {
                   </defs>
 
                   {/* Plate 0: Bottom Plate (Stage 01 Connected Sources) */}
-                  <Plate index={0} progress={progressSpring}>
+                  <Plate
+                    index={0}
+                    progress={progressSpring}
+                    active={hoveredIndex === 0}
+                    dimmed={hoveredIndex !== null && hoveredIndex !== 0}
+                  >
                     <SlabBody slab={SLABS_E[0]} />
                     <SlabTop slab={SLABS_E[0]} groove={16} />
                     <PanelLine slab={SLABS_E[0]} side="left" v={0.5} />
@@ -974,7 +1020,12 @@ export function HeroSection() {
                   </Plate>
 
                   {/* Plate 1: Stage 02 Business Context */}
-                  <Plate index={1} progress={progressSpring}>
+                  <Plate
+                    index={1}
+                    progress={progressSpring}
+                    active={hoveredIndex === 1}
+                    dimmed={hoveredIndex !== null && hoveredIndex !== 1}
+                  >
                     <SlabBody slab={SLABS_E[1]} />
                     <SlabTop slab={SLABS_E[1]} groove={14} />
                     <PanelLine slab={SLABS_E[1]} side="left" v={0.6} />
@@ -984,7 +1035,12 @@ export function HeroSection() {
                   </Plate>
 
                   {/* Plate 2: Stage 03 AI Intelligence & Core Seam (MAIN LAYER) */}
-                  <Plate index={2} progress={progressSpring}>
+                  <Plate
+                    index={2}
+                    progress={progressSpring}
+                    active={hoveredIndex === 2}
+                    dimmed={hoveredIndex !== null && hoveredIndex !== 2}
+                  >
                     {/* Glowing Core Seam */}
                     <g className="n3-seam-pulse">
                       <path
@@ -1011,7 +1067,12 @@ export function HeroSection() {
                   </Plate>
 
                   {/* Plate 3: Stage 04 Workflow Automation */}
-                  <Plate index={3} progress={progressSpring}>
+                  <Plate
+                    index={3}
+                    progress={progressSpring}
+                    active={hoveredIndex === 3}
+                    dimmed={hoveredIndex !== null && hoveredIndex !== 3}
+                  >
                     <SlabBody slab={SLABS_E[3]} />
                     <SlabTop slab={SLABS_E[3]} groove={10} />
                     <PanelLine slab={SLABS_E[3]} side="left" v={0.55} />
@@ -1021,7 +1082,12 @@ export function HeroSection() {
                   </Plate>
 
                   {/* Plate 4: Top Plate (Stage 05 Business Outcomes & WIZZO Emblem) */}
-                  <Plate index={4} progress={progressSpring}>
+                  <Plate
+                    index={4}
+                    progress={progressSpring}
+                    active={hoveredIndex === 4}
+                    dimmed={hoveredIndex !== null && hoveredIndex !== 4}
+                  >
                     <SlabBody slab={SLABS_E[4]} />
                     <SlabTop slab={SLABS_E[4]} groove={8} />
                     {/* WIZZO Brand Mark embedded into top plate */}
@@ -1060,23 +1126,49 @@ export function HeroSection() {
         {/* MOBILE STAGE LIST: Clean Responsive Grid for Screen Widths < 768px */}
         {/* ------------------------------------------------------------------ */}
         <div className="mt-2 block md:hidden">
-          <div className="mb-2 flex items-center justify-between">
+          <div className="mb-2 flex items-center justify-between gap-2">
             <h3 className="text-xs sm:text-sm font-semibold text-ink">5-Layer Architecture Engine</h3>
-            <span className="text-[11px] text-electric font-medium">Interactive Stages</span>
+            <span className="text-[11px] text-electric font-medium">
+              {hoveredIndex !== null
+                ? `Layer ${String(hoveredIndex + 1).padStart(2, "0")} Active`
+                : "Tap layer to inspect"}
+            </span>
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            {STAGES.map((stage, idx) => (
-              <div
-                key={stage.title}
-                className={cn(
-                  "n3-stage-card min-w-0 p-2 sm:p-2.5",
-                  idx === STAGES.length - 1 && "col-span-2",
-                  stage.main && "border-electric/50 shadow-xs"
-                )}
-              >
-                <StageCardBody index={idx} />
-              </div>
-            ))}
+          <div className="grid grid-cols-2 items-start gap-2">
+            {STAGES.map((stage, idx) => {
+              const isActive = hoveredIndex === idx;
+              return (
+                <button
+                  key={stage.title}
+                  type="button"
+                  aria-expanded={isActive}
+                  onClick={() => handleMobileLayerToggle(idx)}
+                  className={cn(
+                    "n3-stage-card min-w-0 w-full p-2 sm:p-2.5 text-left cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric",
+                    idx === STAGES.length - 1 && "col-span-2",
+                    isActive && "n3-stage-card-lit"
+                  )}
+                >
+                  <StageCardBody index={idx} isActive={isActive} />
+                  <AnimatePresence initial={false}>
+                    {isActive && (
+                      <motion.div
+                        key="detail"
+                        initial={reduce ? { opacity: 1 } : { opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <p className="mt-2 border-t border-line/60 pt-1.5 text-[10.5px] leading-relaxed text-ink-2">
+                          {stage.description}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

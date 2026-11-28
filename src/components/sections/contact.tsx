@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { Mail, MapPin, Phone, Send, CheckCircle2, AlertCircle, MessageSquare, Clock } from "lucide-react";
+import { Mail, MapPin, Phone, Send, CheckCircle2, AlertCircle, Clock } from "lucide-react";
 import { submitContact } from "@/lib/actions/public";
 import { site } from "@/lib/site";
 import type { SiteRuntime } from "@/lib/settings";
@@ -40,11 +40,7 @@ export function ContactSection({ config }: { config?: SiteRuntime | null }) {
         {/* Closing CTA Block (A2 Item 11 & 12) */}
         <div className="glass-card rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 mb-7 sm:mb-12 md:mb-16">
           <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-2 px-3 py-1 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-electric">
-              <MessageSquare size={12} className="sm:size-[13px]" />
-              Ready When You Are
-            </span>
-            <h2 className="text-2xl sm:heading-2 font-semibold tracking-tight text-ink [text-wrap:balance] mt-3 sm:mt-4">
+            <h2 className="text-2xl sm:heading-2 font-semibold tracking-tight text-ink [text-wrap:balance]">
               Ready to engineer dependable software for your business?
             </h2>
             <p className="mt-2.5 sm:mt-4 text-xs sm:text-base text-ink-2 leading-relaxed [text-wrap:pretty]">

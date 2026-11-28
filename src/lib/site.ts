@@ -393,7 +393,7 @@ export const developmentProcess: ProcessStage[] = [
 export const featuredProjects: ProjectItem[] = [
   {
     id: "iubat-readit",
-    title: "IUBAT ReadIt",
+    title: "Study Reddit",
     category: "Academic Community Platform",
     type: "Full-stack web application",
     overview:

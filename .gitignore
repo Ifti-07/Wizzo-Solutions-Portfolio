@@ -43,7 +43,7 @@ inquiries.json
 # User-uploaded files, resumes, and career applicant CVs
 uploads/
 cv_uploads/
-storage/
+/storage/
 
 # SQLite / Embedded local databases
 *.sqlite

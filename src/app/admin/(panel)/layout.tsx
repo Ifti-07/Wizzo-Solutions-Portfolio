@@ -12,7 +12,6 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminPanelLayout({ children }: { children: ReactNode }) {
   const session = await getSession();
-  if (!session) redirect("/admin/login");
-  if (session.role !== "ADMIN") redirect("/dashboard");
+  if (!session || session.role !== "ADMIN") redirect("/admin/login");
   return <AdminShell name={session.name}>{children}</AdminShell>;
 }

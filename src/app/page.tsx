@@ -15,6 +15,7 @@ import { CareersSection } from "@/components/sections/careers";
 import { InsightsSection } from "@/components/sections/insights";
 import { ContactSection } from "@/components/sections/contact";
 import { getSiteRuntime } from "@/lib/settings";
+import { getPublicCmsContent } from "@/lib/content";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const config = await getSiteRuntime();
+  const [config, cms] = await Promise.all([getSiteRuntime(), getPublicCmsContent()]);
 
   return (
     <>
@@ -41,13 +42,13 @@ export default async function HomePage() {
         <HeroSection />
 
         {/* 03 — CREDIBILITY & CLIENT PROOF BAR */}
-        <PartnersSection />
+        <PartnersSection partners={cms.partners} />
 
         {/* 04 — MANDATORY TAGLINE REVEAL (B11: Word-by-word scroll transition on base curve) */}
         <TaglineRevealSection />
 
         {/* 05 — CORE SERVICES & BENEFITS GRID (A2 Item 7) */}
-        <ServicesSection />
+        <ServicesSection services={cms.services} />
 
         {/* 06 — PROBLEM TO SOLUTION (A2 Item 6) */}
         <SolutionsSection />
@@ -60,7 +61,7 @@ export default async function HomePage() {
         <ProcessSection />
 
         {/* 09 — FEATURED PROJECTS & CASE STUDIES */}
-        <ProjectsSection />
+        <ProjectsSection projects={cms.projects} />
 
         {/* 10 — SOCIAL PROOF & TESTIMONIALS (A2 Item 9) */}
         <TestimonialsSection />
@@ -69,7 +70,7 @@ export default async function HomePage() {
         <CareersSection />
 
         {/* 13 — TECHNICAL INSIGHTS */}
-        <InsightsSection />
+        <InsightsSection articles={cms.insights} />
 
         {/* 14 — FINAL CLOSING CTA WITH RISK REVERSAL & CONTACT FORM (A2 Item 11 & 12) */}
         <ContactSection config={config} />

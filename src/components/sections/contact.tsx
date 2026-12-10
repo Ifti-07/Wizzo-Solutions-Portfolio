@@ -65,6 +65,14 @@ export function ContactSection({ config }: { config?: SiteRuntime | null }) {
             </p>
 
             <form ref={formRef} action={action} className="mt-5 sm:mt-8 space-y-3.5 sm:space-y-4">
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
+              />
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="name" className="block text-xs font-semibold text-ink mb-1.5">

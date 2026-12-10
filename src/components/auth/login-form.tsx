@@ -4,20 +4,18 @@ import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Mail, Lock, LogIn, AlertCircle, ArrowLeft, ShieldCheck, UserRound } from "lucide-react";
+import { Mail, Lock, LogIn, AlertCircle, ArrowLeft, ShieldCheck } from "lucide-react";
 import { login } from "@/lib/actions/auth";
 import { Logo } from "@/components/ui/logo";
 import { ThemeToggle } from "@/components/ui/theme";
 
-export function LoginForm({ portal }: { portal: "team" | "admin" }) {
+export function LoginForm() {
   const [state, action, pending] = useActionState(login, null);
   const router = useRouter();
 
   useEffect(() => {
     if (state?.ok && state.redirectTo) router.push(state.redirectTo);
   }, [state, router]);
-
-  const isAdmin = portal === "admin";
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-16">
@@ -48,24 +46,17 @@ export function LoginForm({ portal }: { portal: "team" | "admin" }) {
         <div className="rounded-[2rem] border border-line bg-surface p-8 shadow-[0_40px_90px_-35px_var(--glow)] md:p-10">
           <div className="flex flex-col items-center text-center">
             <Logo />
-            <span
-              className={`mt-6 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] ${
-                isAdmin ? "bg-navy text-white dark:bg-electric" : "bg-electric-soft text-electric"
-              }`}
-            >
-              {isAdmin ? <ShieldCheck size={13} /> : <UserRound size={13} />}
-              {isAdmin ? "Admin Portal" : "Employee & Intern Portal"}
+            <span className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-navy px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white dark:bg-electric">
+              <ShieldCheck size={13} />
+              Admin Portal
             </span>
             <h1 className="font-display mt-5 text-2xl font-bold text-ink">Welcome Back</h1>
             <p className="mt-2 text-sm text-ink-2">
-              {isAdmin
-                ? "Sign in to access the administration dashboard."
-                : "Sign in with the credentials provided by your administrator."}
+              Sign in to access the administration dashboard.
             </p>
           </div>
 
           <form action={action} className="mt-8 space-y-4">
-            <input type="hidden" name="portal" value={portal} />
             <div className="relative">
               <Mail size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-3" />
               <input
@@ -109,17 +100,7 @@ export function LoginForm({ portal }: { portal: "team" | "admin" }) {
           </form>
 
           <p className="mt-6 text-center text-xs leading-relaxed text-ink-3">
-            Forgot your password? Contact your administrator to reset it.
-            <br />
-            {isAdmin ? (
-              <Link href="/login" className="font-semibold text-electric hover:underline">
-                Go to Employee / Intern Login
-              </Link>
-            ) : (
-              <Link href="/admin/login" className="font-semibold text-electric hover:underline">
-                Go to Admin Login
-              </Link>
-            )}
+            Authorized administrators only. Contact your system owner if you need access.
           </p>
         </div>
       </motion.div>

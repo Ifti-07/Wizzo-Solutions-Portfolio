@@ -34,11 +34,11 @@ const iconMap: Record<string, LucideIcon> = {
   Cpu: Compass,
 };
 
-export function ServicesSection() {
+export function ServicesSection({ services = coreServices }: { services?: ServiceItem[] }) {
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
 
-  const featured = coreServices.slice(0, 2);
-  const regular = coreServices.slice(2);
+  const featured = services.slice(0, 2);
+  const regular = services.slice(2);
 
   return (
     <section id="services" className="relative py-12 sm:py-16 md:py-24 lg:py-32">
@@ -132,7 +132,7 @@ export function ServicesSection() {
                       <Icon size={20} />
                     </span>
                     <span className="font-mono text-[11px] text-ink-3">
-                      0{coreServices.indexOf(svc) + 1}
+                      0{services.indexOf(svc) + 1}
                     </span>
                   </div>
 

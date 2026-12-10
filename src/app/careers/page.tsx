@@ -3,8 +3,6 @@ import Link from "next/link";
 import { db, pool } from "@/db";
 import { jobs } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
-import { ensureDatabaseSchema } from "@/db/auto-migrate";
-import { getStoredJobs } from "@/lib/jobs-store";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { JobsList, type JobItem } from "@/components/careers/jobs-list";
@@ -45,30 +43,14 @@ const perks = [
 ];
 
 async function getJobs(): Promise<JobItem[]> {
-  if (pool) {
-    try {
-      await ensureDatabaseSchema();
-      const rows = await db.select().from(jobs).where(eq(jobs.open, true)).orderBy(desc(jobs.createdAt));
-      if (rows && rows.length > 0) {
-        return rows.map((j) => ({
-          id: j.id,
-          title: j.title,
-          type: j.type,
-          category: j.category,
-          location: j.location,
-          description: j.description,
-          requirements: j.requirements,
-          deadline: j.deadline ? j.deadline.toISOString() : null,
-        }));
-      }
-    } catch {
-      /* Fallback to stored jobs */
-    }
-  }
-  const fileJobs = await getStoredJobs();
-  return fileJobs
-    .filter((j) => j.open)
-    .map((j) => ({
+  if (!pool) return [];
+  try {
+    const rows = await db
+      .select()
+      .from(jobs)
+      .where(eq(jobs.open, true))
+      .orderBy(desc(jobs.createdAt));
+    return rows.map((j) => ({
       id: j.id,
       title: j.title,
       type: j.type,
@@ -76,13 +58,15 @@ async function getJobs(): Promise<JobItem[]> {
       location: j.location,
       description: j.description,
       requirements: j.requirements,
-      deadline: j.deadline,
+      deadline: j.deadline ? j.deadline.toISOString() : null,
     }));
+  } catch {
+    return [];
+  }
 }
 
 export default async function CareersPage() {
   const jobList = await getJobs();
-  const internships = jobList.filter((j) => j.type === "INTERNSHIP");
 
   return (
     <>

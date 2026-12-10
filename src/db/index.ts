@@ -12,18 +12,31 @@ const isPostgresUrl = Boolean(
     (databaseUrl.startsWith("postgres://") || databaseUrl.startsWith("postgresql://"))
 );
 
-export const pool = isPostgresUrl && databaseUrl
-  ? globalForDb.__wizzoPostgresPool ??
-    new Pool({
-      connectionString: databaseUrl,
-      ssl:
-        databaseUrl.includes("localhost") || databaseUrl.includes("127.0.0.1")
-          ? false
-          : { rejectUnauthorized: false },
-    })
-  : null;
+const isLocalhost = Boolean(
+  databaseUrl &&
+    (databaseUrl.includes("localhost") ||
+      databaseUrl.includes("127.0.0.1") ||
+      databaseUrl.includes("sslmode=disable"))
+);
 
-if (pool && process.env.NODE_ENV !== "production") {
+const maxConnections = Math.max(
+  1,
+  Number(process.env.PG_POOL_MAX) || (process.env.NODE_ENV === "production" ? 1 : 10)
+);
+
+export const pool =
+  isPostgresUrl && databaseUrl
+    ? globalForDb.__wizzoPostgresPool ??
+      new Pool({
+        connectionString: databaseUrl,
+        max: maxConnections,
+        idleTimeoutMillis: 10_000,
+        connectionTimeoutMillis: 10_000,
+        ssl: isLocalhost ? false : { rejectUnauthorized: false },
+      })
+    : null;
+
+if (pool) {
   globalForDb.__wizzoPostgresPool = pool;
 }
 

@@ -11,8 +11,27 @@ import Lenis from "lenis";
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const lenisRef = useRef<Lenis | null>(null);
+  const handledReloadRef = useRef(false);
 
   useEffect(() => {
+    const navEntry = performance.getEntriesByType?.("navigation")[0] as
+      | PerformanceNavigationTiming
+      | undefined;
+    const isReload = navEntry?.type === "reload";
+
+    const isHome = window.location.pathname === "/";
+
+    if (isReload && isHome) {
+      handledReloadRef.current = true;
+      if (window.location.hash) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+      window.scrollTo(0, 0);
+      if ("scrollRestoration" in window.history) {
+        window.history.scrollRestoration = "auto";
+      }
+    }
+
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const lenis = new Lenis({
@@ -22,23 +41,16 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     });
     lenisRef.current = lenis;
 
+    if (isReload && isHome) {
+      lenis.scrollTo(0, { immediate: true });
+    }
+
     let raf = 0;
     const loop = (time: number) => {
       lenis.raf(time);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
-
-    let hashTimer: ReturnType<typeof setTimeout> | undefined;
-    if (window.location.hash) {
-      const targetId = window.location.hash.slice(1);
-      hashTimer = setTimeout(() => {
-        const target = document.getElementById(targetId);
-        if (target) {
-          lenis.scrollTo(target, { offset: -84, immediate: true });
-        }
-      }, 100);
-    }
 
     const onClick = (e: MouseEvent) => {
       const anchor = (e.target as HTMLElement).closest?.('a[href^="#"], a[href^="/#"]');
@@ -50,31 +62,52 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       if (!el) return;
       e.preventDefault();
       lenis.scrollTo(el, { offset: -84, duration: 1.4 });
-      window.history.pushState(null, "", id);
+      if (window.location.hash !== id) {
+        window.history.pushState(null, "", id);
+      }
     };
+
+    const onPopState = () => {
+      const hash = window.location.hash;
+      if (hash && hash.length > 1) {
+        const el = document.getElementById(hash.slice(1));
+        if (el) {
+          lenis.scrollTo(el, { offset: -84, duration: 1.1 });
+        }
+      } else {
+        lenis.scrollTo(0, { duration: 1.1 });
+      }
+    };
+
     document.addEventListener("click", onClick);
+    window.addEventListener("popstate", onPopState);
 
     return () => {
-      if (hashTimer) clearTimeout(hashTimer);
       cancelAnimationFrame(raf);
       document.removeEventListener("click", onClick);
+      window.removeEventListener("popstate", onPopState);
       lenis.destroy();
       lenisRef.current = null;
     };
   }, []);
 
   useEffect(() => {
-    if (!lenisRef.current) return;
-    const hash = window.location.hash;
-    if (hash && hash.length > 1) {
-      const timer = setTimeout(() => {
-        const el = document.getElementById(hash.slice(1));
-        if (el && lenisRef.current) {
-          lenisRef.current.scrollTo(el, { offset: -84, duration: 1.2 });
-        }
-      }, 150);
-      return () => clearTimeout(timer);
+    if (handledReloadRef.current) {
+      handledReloadRef.current = false;
+      return;
     }
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    const hash = window.location.hash;
+    if (!hash || hash.length <= 1) return;
+
+    const frame = requestAnimationFrame(() => {
+      const el = document.getElementById(hash.slice(1));
+      if (el) {
+        lenis.scrollTo(el, { offset: -84, duration: 1.2 });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [pathname]);
 
   return <>{children}</>;

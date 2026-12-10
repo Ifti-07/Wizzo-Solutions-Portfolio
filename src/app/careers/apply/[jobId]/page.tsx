@@ -4,8 +4,6 @@ import { notFound } from "next/navigation";
 import { db, pool } from "@/db";
 import { jobs } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { ensureDatabaseSchema } from "@/db/auto-migrate";
-import { getStoredJobs } from "@/lib/jobs-store";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { ApplicationForm } from "@/components/careers/application-form";
@@ -17,31 +15,14 @@ import { ArrowLeft } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 async function findJobById(jobId: string): Promise<JobItem | null> {
-  if (jobId === "general") return null;
-  if (pool) {
-    try {
-      await ensureDatabaseSchema();
-      const rows = await db.select().from(jobs).where(eq(jobs.open, true));
-      const match = rows.find((j) => j.id === Number(jobId));
-      if (match) return toJobItem(match);
-    } catch {
-      /* DB not ready */
-    }
+  if (jobId === "general" || !pool) return null;
+  try {
+    const rows = await db.select().from(jobs).where(eq(jobs.open, true));
+    const match = rows.find((j) => j.id === Number(jobId));
+    return match ? toJobItem(match) : null;
+  } catch {
+    return null;
   }
-  const fileJobs = await getStoredJobs();
-  const match = fileJobs.find((j) => j.open && j.id === Number(jobId));
-  return match
-    ? {
-        id: match.id,
-        title: match.title,
-        type: match.type,
-        category: match.category,
-        location: match.location,
-        description: match.description,
-        requirements: match.requirements,
-        deadline: match.deadline,
-      }
-    : null;
 }
 
 export async function generateMetadata({
@@ -87,30 +68,12 @@ export default async function ApplyPage({ params }: { params: Promise<{ jobId: s
   let allJobs: JobItem[] = [];
   if (pool) {
     try {
-      await ensureDatabaseSchema();
       const rows = await db.select().from(jobs).where(eq(jobs.open, true));
       allJobs = rows.map(toJobItem);
       job = allJobs.find((j) => j.id === Number(jobId)) ?? null;
     } catch {
       /* DB not ready */
     }
-  }
-  if (!job) {
-    const fileJobs = await getStoredJobs();
-    const active = fileJobs.filter((j) => j.open).map((j) => ({
-      id: j.id,
-      title: j.title,
-      type: j.type,
-      category: j.category,
-      location: j.location,
-      description: j.description,
-      requirements: j.requirements,
-      deadline: j.deadline,
-    }));
-    if (allJobs.length === 0) {
-      allJobs = active;
-    }
-    job = active.find((j) => j.id === Number(jobId)) ?? null;
   }
   if (jobId !== "general" && !job && allJobs.length > 0) notFound();
 

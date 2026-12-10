@@ -3,10 +3,11 @@
 import { motion } from "framer-motion";
 import { ShieldCheck, Layers, Users, Building2 } from "lucide-react";
 import { verifiedPartners } from "@/lib/site";
+import type { PartnerDisplayItem } from "@/lib/content";
 
-export function PartnersSection() {
+export function PartnersSection({ partners = verifiedPartners }: { partners?: PartnerDisplayItem[] }) {
   // Double the array for seamless infinite looping
-  const marqueeItems = [...verifiedPartners, ...verifiedPartners];
+  const marqueeItems = [...partners, ...partners];
 
   return (
     <section id="trust" className="relative pt-8 pb-12 sm:pt-10 sm:pb-16 md:pt-14 md:pb-24">
@@ -80,12 +81,23 @@ export function PartnersSection() {
                   key={`${partner.name}-${idx}`}
                   className="flex h-16 w-32 sm:h-24 sm:w-44 shrink-0 items-center justify-center p-2.5 sm:p-4"
                 >
-                  <img
-                    src={partner.logo}
-                    alt={partner.name}
-                    className="max-h-full max-w-full object-contain"
-                    loading="lazy"
-                  />
+                  {partner.logo ? (
+                    <img
+                      src={partner.logo}
+                      alt={partner.name}
+                      className="max-h-full max-w-full object-contain"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span className="font-display flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-2 text-sm font-bold text-ink">
+                      {partner.glyph && (
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-electric-soft text-xs text-electric">
+                          {partner.glyph}
+                        </span>
+                      )}
+                      {partner.name}
+                    </span>
+                  )}
                 </div>
               ))}
             </div>

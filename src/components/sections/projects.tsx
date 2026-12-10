@@ -13,7 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
-import { featuredProjects } from "@/lib/site";
+import { featuredProjects, type ProjectItem } from "@/lib/site";
 
 const categoryIconMap: Record<string, LucideIcon> = {
   "Academic Community Platform": GraduationCap,
@@ -22,7 +22,7 @@ const categoryIconMap: Record<string, LucideIcon> = {
   "Healthcare & Medication Management": HeartPulse,
 };
 
-export function ProjectsSection() {
+export function ProjectsSection({ projects = featuredProjects }: { projects?: ProjectItem[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const drag = useRef({ active: false, startX: 0, startScroll: 0 });
 
@@ -97,7 +97,7 @@ export function ProjectsSection() {
           className="no-scrollbar flex cursor-grab snap-x snap-mandatory gap-4 sm:gap-6 overflow-x-auto pb-3 sm:pb-6 active:cursor-grabbing"
           style={{ touchAction: "pan-x pan-y" }}
         >
-          {featuredProjects.map((project, idx) => (
+          {projects.map((project, idx) => (
             <article
               data-card
               key={project.id}

@@ -42,6 +42,14 @@ export function ApplicationForm({ job, allJobs }: { job: JobItem | null; allJobs
   return (
     <form action={action} className="rounded-3xl border border-line bg-surface p-6 md:p-9">
       <input type="hidden" name="jobId" value={job?.id ?? ""} />
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-1">
@@ -88,7 +96,7 @@ export function ApplicationForm({ job, allJobs }: { job: JobItem | null; allJobs
           <input name="portfolioUrl" type="url" placeholder="https://" className={inputCls} />
         </div>
         <div className="sm:col-span-2">
-          <label className="mb-1.5 block text-xs font-semibold text-ink-2">Upload CV (PDF/DOC, max 5MB)</label>
+          <label className="mb-1.5 block text-xs font-semibold text-ink-2">Upload CV (PDF/DOC, max 4MB)</label>
           <label className="flex cursor-pointer items-center justify-center gap-3 rounded-xl border-2 border-dashed border-line bg-surface-2 px-4 py-7 text-sm text-ink-3 transition-colors hover:border-electric hover:text-electric dark:bg-surface">
             <UploadCloud size={20} />
             {cvName ? <span className="font-semibold text-ink">{cvName}</span> : "Click to upload your CV"}

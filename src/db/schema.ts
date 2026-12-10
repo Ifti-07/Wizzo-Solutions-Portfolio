@@ -9,7 +9,7 @@ import {
   index,
 } from "drizzle-orm/pg-core";
 
-export const roleEnum = pgEnum("role", ["ADMIN", "EMPLOYEE", "INTERN"]);
+export const roleEnum = pgEnum("role", ["ADMIN"]);
 export const jobTypeEnum = pgEnum("job_type", ["INTERNSHIP", "FULL_TIME"]);
 export const appStatusEnum = pgEnum("application_status", [
   "PENDING",
@@ -18,7 +18,6 @@ export const appStatusEnum = pgEnum("application_status", [
   "APPROVED",
   "REJECTED",
 ]);
-export const audienceEnum = pgEnum("audience", ["ALL", "EMPLOYEES", "INTERNS"]);
 
 export const users = pgTable(
   "users",
@@ -27,13 +26,10 @@ export const users = pgTable(
     name: text("name").notNull(),
     email: text("email").notNull().unique(),
     passwordHash: text("password_hash").notNull(),
-    role: roleEnum("role").notNull().default("EMPLOYEE"),
+    role: roleEnum("role").notNull().default("ADMIN"),
     phone: text("phone"),
     position: text("position"),
     department: text("department"),
-    university: text("university"),
-    mentorId: integer("mentor_id"),
-    program: text("program"), // internship program name
     status: text("status").notNull().default("ACTIVE"), // ACTIVE | DISABLED
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -106,6 +102,20 @@ export const services = pgTable("services", {
   active: boolean("active").notNull().default(true),
 });
 
+export const insights = pgTable("insights", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  category: text("category").notNull().default("Software Engineering"),
+  readTime: text("read_time").notNull().default("5 min read"),
+  publishedDate: text("published_date").notNull().default("November 2026"),
+  excerpt: text("excerpt").notNull(),
+  content: text("content").notNull().default(""),
+  author: text("author").notNull().default("WIZZO Solutions Team"),
+  order: integer("order").notNull().default(0),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const contacts = pgTable("contacts", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
@@ -116,23 +126,6 @@ export const contacts = pgTable("contacts", {
   message: text("message").notNull(),
   read: boolean("read").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
-
-export const announcements = pgTable("announcements", {
-  id: serial("id").primaryKey(),
-  title: text("title").notNull(),
-  body: text("body").notNull(),
-  audience: audienceEnum("audience").notNull().default("ALL"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
-
-export const certificates = pgTable("certificates", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull(),
-  title: text("title").notNull(),
-  program: text("program"),
-  credentialId: text("credential_id"),
-  issueDate: timestamp("issue_date", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const settings = pgTable("settings", {
@@ -154,6 +147,5 @@ export type Application = typeof applications.$inferSelect;
 export type Project = typeof projects.$inferSelect;
 export type Partner = typeof partners.$inferSelect;
 export type Service = typeof services.$inferSelect;
+export type Insight = typeof insights.$inferSelect;
 export type Contact = typeof contacts.$inferSelect;
-export type Announcement = typeof announcements.$inferSelect;
-export type Certificate = typeof certificates.$inferSelect;

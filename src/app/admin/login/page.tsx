@@ -11,6 +11,6 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminLoginPage() {
   const session = await getSession();
-  if (session) redirect(session.role === "ADMIN" ? "/admin" : "/dashboard");
-  return <LoginForm portal="admin" />;
+  if (session && session.role === "ADMIN") redirect("/admin");
+  return <LoginForm />;
 }

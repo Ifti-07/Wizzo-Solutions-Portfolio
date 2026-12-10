@@ -28,6 +28,7 @@
 *.credentials
 credentials.json
 service-account*.json
+client_secret_*.json
 firebase-adminsdk*.json
 
 # ------------------------------------------------------------------------------

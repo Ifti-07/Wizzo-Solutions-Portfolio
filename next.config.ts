@@ -33,7 +33,7 @@ const nextConfig: NextConfig = {
   output: process.env.STANDALONE === "true" ? "standalone" : undefined,
   experimental: {
     serverActions: {
-      bodySizeLimit: "12mb",
+      bodySizeLimit: "4.5mb",
     },
   },
   async headers() {

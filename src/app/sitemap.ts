@@ -2,25 +2,21 @@ import type { MetadataRoute } from "next";
 import { db, pool } from "@/db";
 import { jobs } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { getStoredJobs } from "@/lib/jobs-store";
 import { site } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 async function getOpenJobIds(): Promise<number[]> {
-  if (pool) {
-    try {
-      const rows = await db
-        .select({ id: jobs.id })
-        .from(jobs)
-        .where(eq(jobs.open, true));
-      if (rows.length > 0) return rows.map((r) => r.id);
-    } catch {
-      /* Fallback to stored jobs if DB is unavailable */
-    }
+  if (!pool) return [];
+  try {
+    const rows = await db
+      .select({ id: jobs.id })
+      .from(jobs)
+      .where(eq(jobs.open, true));
+    return rows.map((r) => r.id);
+  } catch {
+    return [];
   }
-  const fileJobs = await getStoredJobs();
-  return fileJobs.filter((j) => j.open).map((j) => j.id);
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

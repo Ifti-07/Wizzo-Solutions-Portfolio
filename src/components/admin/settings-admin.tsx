@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Save, Globe2 } from "lucide-react";
+import { Save, Globe2, KeyRound, CheckCircle2, AlertCircle } from "lucide-react";
 import { adminSaveSettings } from "@/lib/actions/admin";
+import { changePassword } from "@/lib/actions/auth";
 import { Card, AdminButton, Field, inputCls } from "./ui";
 import { site } from "@/lib/site";
 
@@ -11,6 +12,7 @@ export function SettingsAdmin({ settings }: { settings: Record<string, string> }
   const router = useRouter();
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [pwState, pwAction, pwPending] = useActionState(changePassword, null);
   const v = (key: string, fallback = "") => settings[key] ?? fallback;
 
   return (
@@ -76,6 +78,33 @@ export function SettingsAdmin({ settings }: { settings: Record<string, string> }
           </AdminButton>
         </div>
       </form>
+
+      <Card className="mt-8 max-w-xl">
+        <h2 className="font-display flex items-center gap-2 font-bold text-ink">
+          <KeyRound size={17} className="text-electric" /> Change Admin Password
+        </h2>
+        <form action={pwAction} className="mt-5 space-y-4">
+          <Field label="Current Password">
+            <input name="current" type="password" required autoComplete="current-password" className={inputCls} />
+          </Field>
+          <Field label="New Password (min 8 characters)">
+            <input name="next" type="password" required minLength={8} autoComplete="new-password" className={inputCls} />
+          </Field>
+          {pwState?.ok && (
+            <p className="flex items-center gap-2 text-xs font-semibold text-emerald-500">
+              <CheckCircle2 size={14} /> Password updated successfully.
+            </p>
+          )}
+          {pwState && !pwState.ok && (
+            <p className="flex items-center gap-2 text-xs font-semibold text-red-500">
+              <AlertCircle size={14} /> {pwState.error}
+            </p>
+          )}
+          <AdminButton type="submit" disabled={pwPending}>
+            {pwPending ? "Updating..." : "Update Password"}
+          </AdminButton>
+        </form>
+      </Card>
     </div>
   );
 }

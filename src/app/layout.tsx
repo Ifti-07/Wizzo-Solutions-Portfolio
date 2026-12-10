@@ -113,11 +113,14 @@ const organizationJsonLd = {
   ],
 };
 
+const reloadResetScript = `(function(){try{var n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];if(n&&n.type==="reload"&&location.pathname==="/"){if(location.hash){history.replaceState(null,"",location.pathname+location.search);}if("scrollRestoration"in history){history.scrollRestoration="manual";}window.scrollTo(0,0);}}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: reloadResetScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}

@@ -418,7 +418,7 @@ export const featuredProjects: ProjectItem[] = [
       "CSS3",
       "Bootstrap Icons",
     ],
-    image: "/api/project-asset/StudyHub.jpeg",
+    image: "/project/StudyHub.jpeg",
   },
   {
     id: "cashn-style",
@@ -435,7 +435,7 @@ export const featuredProjects: ProjectItem[] = [
       "Authentication-related API functionality",
     ],
     techStack: ["React", "Vite", "Tailwind CSS", "Node.js", "Express.js", "MongoDB", "Mongoose", "TypeScript"],
-    image: "/api/project-asset/E-commerce.jpeg",
+    image: "/project/E-commerce.jpeg",
   },
   {
     id: "uttara-mobile-management",
@@ -454,7 +454,7 @@ export const featuredProjects: ProjectItem[] = [
       "Dashboard and business reports",
     ],
     techStack: ["PHP", "MySQL/MariaDB", "Bootstrap 5", "JavaScript", "CSS3", "Bootstrap Icons"],
-    image: "/api/project-asset/Business%20Management.jpeg",
+    image: "/project/Business%20Management.jpeg",
   },
   {
     id: "parents-medicine-reminder",
@@ -471,7 +471,7 @@ export const featuredProjects: ProjectItem[] = [
       "Progressive Web App experience",
     ],
     techStack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "MongoDB", "Mongoose", "IndexedDB"],
-    image: "/api/project-asset/Medicine%20Rteminder.jpeg",
+    image: "/project/Medicine%20Rteminder.jpeg",
   },
 ];
 
@@ -657,11 +657,11 @@ export const insightsArticles: InsightArticle[] = [
  * Genuine Verified Client and Partner Marks
  */
 export const verifiedPartners = [
-  { name: "Tasnim Builders", logo: "/api/brand-asset/Tasnim%20Builders.jpeg" },
-  { name: "4P Digital Solutions", logo: "/api/brand-asset/4pds%20logo%20web%20transparent.png" },
-  { name: "Hexa", logo: "/api/brand-asset/Hexa%20Logo.jpeg" },
-  { name: "K.H Construction & Engineering", logo: "/api/brand-asset/KH%20Contructions.jpeg" },
-  { name: "Kooza", logo: "/api/brand-asset/kooza.jpg" },
-  { name: "Nakama", logo: "/api/brand-asset/Nakama.jpg" },
-  { name: "Re-tired", logo: "/api/brand-asset/Re-tired%20logo.png" },
+  { name: "Tasnim Builders", logo: "/brand/trusted%20logo/Tasnim%20Builders.jpeg" },
+  { name: "4P Digital Solutions", logo: "/brand/trusted%20logo/4pds%20logo%20web%20transparent.png" },
+  { name: "Hexa", logo: "/brand/trusted%20logo/Hexa%20Logo.jpeg" },
+  { name: "K.H Construction & Engineering", logo: "/brand/trusted%20logo/KH%20Contructions.jpeg" },
+  { name: "Kooza", logo: "/brand/trusted%20logo/kooza.jpg" },
+  { name: "Nakama", logo: "/brand/trusted%20logo/Nakama.jpg" },
+  { name: "Re-tired", logo: "/brand/trusted%20logo/Re-tired%20logo.png" },
 ];

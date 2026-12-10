@@ -1,9 +1,9 @@
 "use client";
 
-import { insightsArticles } from "@/lib/site";
+import { insightsArticles, type InsightArticle } from "@/lib/site";
 import { ArrowUpRight, Clock, Calendar } from "lucide-react";
 
-export function InsightsSection() {
+export function InsightsSection({ articles = insightsArticles }: { articles?: InsightArticle[] }) {
   return (
     <section id="insights" className="relative py-12 sm:py-16 md:py-24 lg:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-5 md:px-8">
@@ -20,7 +20,7 @@ export function InsightsSection() {
 
         {/* 3 Editorial Cards (Horizontal snap on mobile) */}
         <div className="mt-7 sm:mt-14 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 no-scrollbar md:grid md:grid-cols-2 md:gap-8 md:overflow-visible md:pb-0 lg:grid-cols-3">
-          {insightsArticles.map((article) => (
+          {articles.map((article) => (
             <article
               key={article.id}
               className="glass-card group flex w-[82vw] shrink-0 snap-start flex-col justify-between rounded-2xl sm:rounded-3xl p-5 sm:p-7 md:w-auto transition-all duration-300 hover:shadow-xl"

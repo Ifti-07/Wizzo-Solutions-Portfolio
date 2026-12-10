@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Pencil, Layers3, FolderKanban, Handshake } from "lucide-react";
+import { Plus, Pencil, Layers3, FolderKanban, Handshake, FileText } from "lucide-react";
 import {
   adminSaveService, adminDeleteService, adminSaveProject, adminDeleteProject,
-  adminSavePartner, adminDeletePartner,
+  adminSavePartner, adminDeletePartner, adminSaveInsight, adminDeleteInsight,
 } from "@/lib/actions/admin";
 import { Card, Badge, AdminButton, DeleteBtn, Modal, Field, inputCls } from "./ui";
 import { cn } from "@/lib/utils";
@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 type Service = { id: number; title: string; description: string; details: string; icon: string; order: number; active: boolean };
 type Project = { id: number; title: string; category: string; description: string; techStack: string; liveUrl: string | null; gradient: string; order: number };
 type Partner = { id: number; name: string; glyph: string; websiteUrl: string | null; order: number; active: boolean };
+type Insight = { id: number; title: string; category: string; readTime: string; publishedDate: string; excerpt: string; content: string; author: string; order: number; active: boolean };
 
 const iconOptions = [
   "Code2", "Globe", "AppWindow", "Workflow", "Webhook", "Compass",
@@ -24,18 +25,20 @@ const tabs = [
   { id: "services", label: "Services", icon: Layers3 },
   { id: "projects", label: "Projects", icon: FolderKanban },
   { id: "partners", label: "Partners", icon: Handshake },
+  { id: "insights", label: "Insights", icon: FileText },
 ] as const;
 
-export function ContentAdmin({ services, projects, partners }: { services: Service[]; projects: Project[]; partners: Partner[] }) {
+export function ContentAdmin({ services, projects, partners, insights }: { services: Service[]; projects: Project[]; partners: Partner[]; insights: Insight[] }) {
   const router = useRouter();
   const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("services");
   const [editingService, setEditingService] = useState<Service | null>(null);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [editingPartner, setEditingPartner] = useState<Partner | null>(null);
+  const [editingInsight, setEditingInsight] = useState<Insight | null>(null);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
   const refresh = () => router.refresh();
-  const close = () => { setEditingService(null); setEditingProject(null); setEditingPartner(null); setCreating(false); setError(""); };
+  const close = () => { setEditingService(null); setEditingProject(null); setEditingPartner(null); setEditingInsight(null); setCreating(false); setError(""); };
 
   return (
     <div>
@@ -61,7 +64,7 @@ export function ContentAdmin({ services, projects, partners }: { services: Servi
           >
             <t.icon size={14} /> {t.label}
             <span className="opacity-70">
-              ({tab === "services" ? services.length : tab === "projects" ? projects.length : partners.length})
+              ({t.id === "services" ? services.length : t.id === "projects" ? projects.length : t.id === "partners" ? partners.length : insights.length})
             </span>
           </button>
         ))}
@@ -128,6 +131,29 @@ export function ContentAdmin({ services, projects, partners }: { services: Servi
               <div className="mt-4 flex justify-end gap-1.5">
                 <AdminButton variant="ghost" onClick={() => setEditingPartner(p)}><Pencil size={13} /> Edit</AdminButton>
                 <DeleteBtn onDelete={() => adminDeletePartner(p.id)} />
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {tab === "insights" && (
+        <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {insights.map((ins) => (
+            <Card key={ins.id}>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <Badge tone="blue">{ins.category}</Badge>
+                  {!ins.active && <Badge tone="red">Hidden</Badge>}
+                </div>
+                <span className="text-[11px] text-ink-3">{ins.publishedDate}</span>
+              </div>
+              <p className="font-display mt-3 font-bold text-ink">{ins.title}</p>
+              <p className="mt-2 line-clamp-2 text-sm text-ink-2">{ins.excerpt}</p>
+              <p className="mt-2 text-[11px] text-ink-3">{ins.author} · {ins.readTime}</p>
+              <div className="mt-4 flex justify-end gap-1.5">
+                <AdminButton variant="ghost" onClick={() => setEditingInsight(ins)}><Pencil size={13} /> Edit</AdminButton>
+                <DeleteBtn onDelete={() => adminDeleteInsight(ins.id)} />
               </div>
             </Card>
           ))}
@@ -237,6 +263,55 @@ export function ContentAdmin({ services, projects, partners }: { services: Servi
             <input type="checkbox" name="active" defaultChecked={editingPartner?.active ?? true} className="h-4 w-4 accent-electric" /> Visible in carousel
           </label>
           <AdminButton type="submit" className="w-full !py-3">Save Partner</AdminButton>
+        </form>
+      </Modal>
+
+      {/* Insight modal */}
+      <Modal open={creating && tab === "insights" || !!editingInsight} onClose={close} title={editingInsight ? "Edit Insight" : "New Insight"} wide>
+        <form
+          className="grid gap-4 sm:grid-cols-2"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.currentTarget);
+            const r = await adminSaveInsight({
+              id: editingInsight?.id,
+              title: String(fd.get("title")),
+              category: String(fd.get("category")),
+              readTime: String(fd.get("readTime")),
+              publishedDate: String(fd.get("publishedDate")),
+              excerpt: String(fd.get("excerpt")),
+              content: String(fd.get("content")),
+              author: String(fd.get("author")),
+              order: Number(fd.get("order") || 0),
+              active: fd.get("active") !== null,
+            });
+            if (!r.ok) { setError(r.error ?? "Failed"); return; }
+            close(); refresh();
+          }}
+        >
+          <div className="sm:col-span-2">
+            <Field label="Title *"><input name="title" required className={inputCls} defaultValue={editingInsight?.title} /></Field>
+          </div>
+          <Field label="Category"><input name="category" className={inputCls} defaultValue={editingInsight?.category ?? "Software Engineering"} /></Field>
+          <Field label="Author"><input name="author" className={inputCls} defaultValue={editingInsight?.author ?? "WIZZO Solutions Team"} /></Field>
+          <Field label="Published Date"><input name="publishedDate" className={inputCls} defaultValue={editingInsight?.publishedDate ?? "December 2026"} /></Field>
+          <Field label="Read Time"><input name="readTime" className={inputCls} defaultValue={editingInsight?.readTime ?? "5 min read"} /></Field>
+          <div className="sm:col-span-2">
+            <Field label="Excerpt *"><textarea name="excerpt" required rows={2} className={cn(inputCls, "resize-none")} defaultValue={editingInsight?.excerpt} /></Field>
+          </div>
+          <div className="sm:col-span-2">
+            <Field label="Full Content (optional)"><textarea name="content" rows={4} className={cn(inputCls, "resize-none")} defaultValue={editingInsight?.content} /></Field>
+          </div>
+          <Field label="Order"><input name="order" type="number" className={inputCls} defaultValue={editingInsight?.order ?? insights.length} /></Field>
+          <div className="flex items-end pb-1">
+            <label className="flex items-center gap-2 text-sm font-medium text-ink">
+              <input type="checkbox" name="active" defaultChecked={editingInsight?.active ?? true} className="h-4 w-4 accent-electric" /> Visible
+            </label>
+          </div>
+          <div className="flex items-center justify-between sm:col-span-2">
+            <p className="text-xs font-semibold text-red-500">{error}</p>
+            <AdminButton type="submit" className="!px-6 !py-2.5">Save Insight</AdminButton>
+          </div>
         </form>
       </Modal>
     </div>

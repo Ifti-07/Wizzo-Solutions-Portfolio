@@ -1,13 +1,11 @@
 import { pool } from "@/db";
-import { ensureDatabaseSchema } from "@/db/auto-migrate";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  let dbStatus = "standalone";
+  let dbStatus = "unconfigured";
   if (pool) {
     try {
-      await ensureDatabaseSchema();
       await pool.query("SELECT 1");
       dbStatus = "connected";
     } catch {
@@ -17,13 +15,12 @@ export async function GET() {
 
   return Response.json(
     {
-      ok: dbStatus !== "error",
-      status: "healthy",
+      ok: dbStatus === "connected",
+      status: dbStatus === "connected" ? "healthy" : "degraded",
       timestamp: new Date().toISOString(),
       database: dbStatus,
       env: process.env.NODE_ENV,
     },
-    { status: dbStatus === "error" ? 503 : 200 }
+    { status: dbStatus === "connected" ? 200 : 503 }
   );
 }
-

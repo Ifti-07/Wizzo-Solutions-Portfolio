@@ -7,19 +7,30 @@ import { users, auditLogs, type User } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
 const COOKIE_NAME = "wizzo_session";
-const secret = new TextEncoder().encode(
-  process.env.SESSION_SECRET || "wizzo-dev-secret-change-me-in-production-0123456789abcdef"
-);
+const DEV_FALLBACK_SECRET = "wizzo-local-dev-only-secret-do-not-use-in-production-0123456789";
+
+function getSessionSecret(): Uint8Array {
+  const raw = process.env.SESSION_SECRET;
+  if (process.env.NODE_ENV === "production") {
+    if (!raw || raw.length < 32) {
+      throw new Error(
+        "SESSION_SECRET environment variable must be set and at least 32 characters long in production."
+      );
+    }
+    return new TextEncoder().encode(raw);
+  }
+  return new TextEncoder().encode(raw || DEV_FALLBACK_SECRET);
+}
 
 export type SessionPayload = {
   uid: number;
-  role: "ADMIN" | "EMPLOYEE" | "INTERN";
+  role: "ADMIN";
   name: string;
   email: string;
 };
 
 export async function hashPassword(password: string) {
-  return bcrypt.hash(password, 10);
+  return bcrypt.hash(password, 12);
 }
 
 export async function verifyPassword(password: string, hash: string) {
@@ -31,7 +42,7 @@ export async function createSession(payload: SessionPayload) {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(secret);
+    .sign(getSessionSecret());
   const jar = await cookies();
   jar.set(COOKIE_NAME, token, {
     httpOnly: true,
@@ -52,12 +63,15 @@ export async function getSession(): Promise<SessionPayload | null> {
   const token = jar.get(COOKIE_NAME)?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, secret);
+    const { payload } = await jwtVerify(token, getSessionSecret());
+    if (payload.role !== "ADMIN" || typeof payload.uid !== "number") {
+      return null;
+    }
     return {
-      uid: payload.uid as number,
-      role: payload.role as SessionPayload["role"],
-      name: payload.name as string,
-      email: payload.email as string,
+      uid: payload.uid,
+      role: "ADMIN",
+      name: String(payload.name || ""),
+      email: String(payload.email || ""),
     };
   } catch {
     return null;
@@ -69,24 +83,10 @@ export async function getCurrentUser(): Promise<User | null> {
   if (!session) return null;
   try {
     const [user] = await db.select().from(users).where(eq(users.id, session.uid)).limit(1);
-    if (!user || user.status !== "ACTIVE") return null;
+    if (!user || user.status !== "ACTIVE" || user.role !== "ADMIN") return null;
     return user;
   } catch {
-    return {
-      id: session.uid,
-      name: session.name,
-      email: session.email,
-      passwordHash: "",
-      role: session.role,
-      phone: null,
-      position: null,
-      department: null,
-      university: null,
-      program: null,
-      mentorId: null,
-      status: "ACTIVE",
-      createdAt: new Date(),
-    };
+    return null;
   }
 }
 

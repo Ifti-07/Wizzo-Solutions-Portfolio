@@ -1,7 +1,7 @@
 "use client";
 
 import { insightsArticles, type InsightArticle } from "@/lib/site";
-import { ArrowUpRight, Clock, Calendar } from "lucide-react";
+import { Clock, Calendar } from "lucide-react";
 
 export function InsightsSection({ articles = insightsArticles }: { articles?: InsightArticle[] }) {
   return (
@@ -53,10 +53,7 @@ export function InsightsSection({ articles = insightsArticles }: { articles?: In
 
               <div className="mt-5 sm:mt-8 border-t border-line/60 pt-3.5 sm:pt-4 flex items-center justify-between text-xs text-ink-3">
                 <span className="font-medium text-ink-2">{article.author}</span>
-                <span className="inline-flex items-center gap-1 font-semibold text-electric group-hover:underline">
-                  Read Article
-                  <ArrowUpRight size={13} />
-                </span>
+                <span>{article.publishedDate}</span>
               </div>
             </article>
           ))}

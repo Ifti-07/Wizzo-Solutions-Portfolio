@@ -57,7 +57,7 @@ export default function OpenGraphImage() {
               padding: "8px 20px",
             }}
           >
-            wizzo.solutions
+            www.wizzosolutions.com
           </div>
         </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import Image from "next/image";
 import { ShieldCheck, Layers, Users, Building2 } from "lucide-react";
 import { verifiedPartners } from "@/lib/site";
 import type { PartnerDisplayItem } from "@/lib/content";
@@ -82,11 +82,13 @@ export function PartnersSection({ partners = verifiedPartners }: { partners?: Pa
                   className="flex h-16 w-32 sm:h-24 sm:w-44 shrink-0 items-center justify-center p-2.5 sm:p-4"
                 >
                   {partner.logo ? (
-                    <img
+                    <Image
                       src={partner.logo}
                       alt={partner.name}
-                      className="max-h-full max-w-full object-contain"
-                      loading="lazy"
+                      width={176}
+                      height={96}
+                      sizes="(max-width: 640px) 128px, 176px"
+                      className="max-h-full max-w-full w-auto h-auto object-contain"
                     />
                   ) : (
                     <span className="font-display flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-2 text-sm font-bold text-ink">

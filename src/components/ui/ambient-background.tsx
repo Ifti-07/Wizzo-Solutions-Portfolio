@@ -91,6 +91,9 @@ export function AmbientBackground({ className = "" }: AmbientBackgroundProps) {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
+    const isMobileOrCoarse =
+      window.innerWidth < 768 || window.matchMedia("(pointer: coarse)").matches;
+    const shouldStaticRender = prefersReducedMotion || isMobileOrCoarse;
 
     const handleResize = () => {
       width = window.innerWidth;
@@ -158,14 +161,14 @@ export function AmbientBackground({ className = "" }: AmbientBackgroundProps) {
     const loop = (currentTime: number) => {
       if (document.hidden) return;
       render(currentTime);
-      if (!prefersReducedMotion) {
+      if (!shouldStaticRender) {
         animationFrameId = requestAnimationFrame(loop);
       }
     };
 
     const updateTheme = () => {
       isDarkRef.current = document.documentElement.classList.contains("dark");
-      if (prefersReducedMotion) {
+      if (shouldStaticRender) {
         render(1000);
       }
     };
@@ -187,7 +190,7 @@ export function AmbientBackground({ className = "" }: AmbientBackgroundProps) {
     handleScroll();
 
     const handleVisibility = () => {
-      if (prefersReducedMotion) return;
+      if (shouldStaticRender) return;
       if (document.hidden) {
         cancelAnimationFrame(animationFrameId);
       } else {
@@ -197,7 +200,7 @@ export function AmbientBackground({ className = "" }: AmbientBackgroundProps) {
     };
     document.addEventListener("visibilitychange", handleVisibility);
 
-    if (prefersReducedMotion) {
+    if (shouldStaticRender) {
       render(1000);
     } else {
       animationFrameId = requestAnimationFrame(loop);

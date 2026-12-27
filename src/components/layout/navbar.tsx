@@ -106,13 +106,13 @@ export function Navbar() {
           <Link
             href={isHomePage ? "#hero" : "/"}
             aria-label="WIZZO Solutions home"
-            className="group flex items-center transition-opacity hover:opacity-95"
+            className="group flex shrink-0 items-center transition-opacity hover:opacity-95"
           >
             <Logo priority wordmark />
           </Link>
 
           {/* Desktop Navigation Links */}
-          <ul className="hidden items-center gap-1 lg:flex">
+          <ul className="hidden items-center gap-0.5 xl:gap-1 lg:flex">
             {navItems.map((item) => {
               const href = getHref(item);
               const isActive = currentSection === item.section;
@@ -121,7 +121,7 @@ export function Navbar() {
                   <Link
                     href={href}
                     className={cn(
-                      "relative rounded-md px-3 py-2 text-xs sm:text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric",
+                      "relative whitespace-nowrap rounded-md px-2.5 xl:px-3 py-2 text-xs xl:text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric",
                       isActive
                         ? "text-electric font-semibold"
                         : "text-ink-2 hover:text-ink"
@@ -142,16 +142,16 @@ export function Navbar() {
           </ul>
 
           {/* Action CTAs and Theme Controls */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2 xl:gap-2.5">
             <ThemeToggle />
 
             {/* Single Primary Action Button with B2 button padding */}
             <Link
               href={isHomePage ? "#contact" : "/#contact"}
-              className="hidden h-9 items-center gap-1.5 rounded-lg bg-electric px-4 text-xs sm:text-sm font-semibold text-white shadow-xs transition-all hover:bg-electric-dark active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-electric focus-visible:ring-offset-surface sm:inline-flex"
+              className="hidden h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg bg-electric px-3.5 xl:px-4 text-xs xl:text-sm font-semibold text-white shadow-xs transition-all hover:bg-electric-dark active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-electric focus-visible:ring-offset-surface sm:inline-flex"
             >
               <span>Schedule Consultation</span>
-              <ArrowRight size={13} />
+              <ArrowRight size={13} className="shrink-0" />
             </Link>
 
             {/* Animated Menu Toggle per B7 */}

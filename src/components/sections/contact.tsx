@@ -240,9 +240,9 @@ export function ContactSection({ config }: { config?: SiteRuntime | null }) {
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-3">
                         {office.label}
                       </span>
-                      <h4 className="font-display text-sm font-bold text-ink">
+                      <h3 className="font-display text-sm font-bold text-ink">
                         {office.city}, {office.country}
-                      </h4>
+                      </h3>
                       <p className="mt-1 text-xs text-ink-2">
                         {office.role}
                       </p>
@@ -257,7 +257,7 @@ export function ContactSection({ config }: { config?: SiteRuntime | null }) {
                 <Clock size={13} className="text-electric" />
                 Response Commitment
               </span>
-              We treat all inquiries with strict confidentiality. All messages receive a technical evaluation within 24 hours.
+              We treat all inquiries with strict confidentiality. All messages receive a technical evaluation within one business day.
             </div>
           </div>
         </div>

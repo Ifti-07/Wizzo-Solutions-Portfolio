@@ -32,7 +32,13 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       }
     }
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      window.innerWidth < 768 ||
+      window.matchMedia("(pointer: coarse)").matches
+    ) {
+      return;
+    }
 
     const lenis = new Lenis({
       duration: 1.15,

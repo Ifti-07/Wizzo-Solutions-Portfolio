@@ -40,7 +40,7 @@ export function AboutSection() {
                 <span className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-electric-soft text-electric">
                   <Compass size={16} className="sm:size-[18px]" />
                 </span>
-                <h4 className="font-display mt-2.5 sm:mt-3 text-xs sm:text-sm font-bold text-ink">Clarity Over Complexity</h4>
+                <h3 className="font-display mt-2.5 sm:mt-3 text-xs sm:text-sm font-bold text-ink">Clarity Over Complexity</h3>
                 <p className="mt-1 text-[11px] sm:text-xs text-ink-2">
                   We demystify tech choices. If a simple, battle-tested solution works best, that is what we build.
                 </p>
@@ -50,7 +50,7 @@ export function AboutSection() {
                 <span className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-electric-soft text-electric">
                   <HeartHandshake size={16} className="sm:size-[18px]" />
                 </span>
-                <h4 className="font-display mt-2.5 sm:mt-3 text-xs sm:text-sm font-bold text-ink">Human-First Partnership</h4>
+                <h3 className="font-display mt-2.5 sm:mt-3 text-xs sm:text-sm font-bold text-ink">Human-First Partnership</h3>
                 <p className="mt-1 text-[11px] sm:text-xs text-ink-2">
                   Transparent communication, realistic milestones, and direct access to your engineering team.
                 </p>
@@ -75,9 +75,9 @@ export function AboutSection() {
                         <MapPin size={17} className="sm:size-[18px]" />
                       </span>
                       <div className="min-w-0">
-                        <h4 className="font-display text-sm sm:text-base font-bold text-ink leading-snug">
+                        <h3 className="font-display text-sm sm:text-base font-bold text-ink leading-snug">
                           Operations &amp; Delivery Hub
-                        </h4>
+                        </h3>
                         <p className="text-xs text-ink-3">Dhaka, Bangladesh</p>
                       </div>
                     </div>
@@ -98,10 +98,10 @@ export function AboutSection() {
                         <Globe size={17} className="sm:size-[18px]" />
                       </span>
                       <div className="min-w-0">
-                        <h4 className="font-display text-sm sm:text-base font-bold text-ink leading-snug">
+                        <h3 className="font-display text-sm sm:text-base font-bold text-ink leading-snug">
                           International Office
-                        </h4>
-                        <p className="text-xs text-ink-3">China</p>
+                        </h3>
+                        <p className="text-xs text-ink-3">Guangzhou, China</p>
                       </div>
                     </div>
                     <span className="ml-12 sm:ml-0 self-start shrink-0 whitespace-nowrap rounded bg-electric/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-electric">

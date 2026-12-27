@@ -32,7 +32,7 @@ export function Footer({ config }: { config?: SiteRuntime | null }) {
               <Logo onDark />
             </Link>
 
-            <p className="mt-3.5 sm:mt-5 max-w-sm text-xs sm:text-sm leading-relaxed text-white/65">
+            <p className="mt-3.5 sm:mt-5 max-w-sm text-xs sm:text-sm leading-relaxed text-white/75">
               WIZZO Solutions is a corporate technology company delivering reliable custom software,
               modern web applications, and thoughtful business automation. Built with practical engineering
               and genuine human dedication.
@@ -80,9 +80,9 @@ export function Footer({ config }: { config?: SiteRuntime | null }) {
 
           {/* Quick Navigation Links */}
           <div>
-            <h4 className="font-display text-xs font-bold uppercase tracking-[0.18em] text-[#8ab8ff]">
+            <h2 className="font-display text-xs font-bold uppercase tracking-[0.18em] text-[#8ab8ff]">
               Navigation
-            </h4>
+            </h2>
             <ul className="mt-5 space-y-2.5">
               {navigationItems.slice(0, 6).map((item) => (
                 <li key={item.label}>
@@ -103,9 +103,9 @@ export function Footer({ config }: { config?: SiteRuntime | null }) {
 
           {/* Core Services */}
           <div>
-            <h4 className="font-display text-xs font-bold uppercase tracking-[0.18em] text-[#8ab8ff]">
+            <h2 className="font-display text-xs font-bold uppercase tracking-[0.18em] text-[#8ab8ff]">
               Core Services
-            </h4>
+            </h2>
             <ul className="mt-5 space-y-2.5">
               {coreServices.slice(0, 6).map((service) => (
                 <li key={service.id}>
@@ -122,9 +122,9 @@ export function Footer({ config }: { config?: SiteRuntime | null }) {
 
           {/* Offices & Contact */}
           <div>
-            <h4 className="font-display text-xs font-bold uppercase tracking-[0.18em] text-[#8ab8ff]">
+            <h2 className="font-display text-xs font-bold uppercase tracking-[0.18em] text-[#8ab8ff]">
               Direct Contact
-            </h4>
+            </h2>
             <ul className="mt-5 space-y-3.5 text-sm text-white/70">
               <li className="flex items-start gap-3">
                 <Mail size={16} className="mt-0.5 shrink-0 text-electric" />
@@ -145,7 +145,7 @@ export function Footer({ config }: { config?: SiteRuntime | null }) {
                     <span className="block text-xs font-semibold text-white/90">
                       {office.label} ({office.country})
                     </span>
-                    <span className="text-xs text-white/60">{office.address}</span>
+                    <span className="text-xs text-white/75">{office.address}</span>
                   </div>
                 </li>
               ))}
@@ -154,7 +154,7 @@ export function Footer({ config }: { config?: SiteRuntime | null }) {
         </div>
 
         {/* Bottom Bar (B10: Privacy and Terms links in footer) */}
-        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-7 text-xs text-white/50 sm:flex-row">
+        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-7 text-xs text-white/75 sm:flex-row">
           <p>© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-6">
             <Link href="/#about" className="transition-colors hover:text-white">
@@ -166,11 +166,11 @@ export function Footer({ config }: { config?: SiteRuntime | null }) {
             <Link href="/#contact" className="transition-colors hover:text-white">
               Contact
             </Link>
-            <span className="text-white/20">|</span>
-            <Link href="/#contact" className="transition-colors hover:text-white">
+            <span className="text-white/30">|</span>
+            <Link href="/privacy" className="transition-colors hover:text-white">
               Privacy Policy
             </Link>
-            <Link href="/#contact" className="transition-colors hover:text-white">
+            <Link href="/terms" className="transition-colors hover:text-white">
               Terms of Service
             </Link>
           </div>

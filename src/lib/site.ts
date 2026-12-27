@@ -86,7 +86,7 @@ export interface TestimonialItem {
 export const site = {
   name: "WIZZO Solutions",
   legalName: "WIZZO Solutions Limited",
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://wizzo.solutions").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.wizzosolutions.com").replace(/\/$/, ""),
   tagline: "Practical Technology Solutions for Growing Businesses",
   heroHeadline: "We build reliable software, websites, and digital systems that move your business forward.",
   heroSubtitle:
@@ -108,7 +108,7 @@ export const site = {
       label: "International Office",
       city: "Guangzhou",
       country: "China",
-      address: "Guangzhou / Hong Kong Region, China",
+      address: "Guangzhou, China",
       role: "Strategic Partnerships & Regional Coordination",
       isPrimary: false,
     },
@@ -658,7 +658,7 @@ export const insightsArticles: InsightArticle[] = [
  */
 export const verifiedPartners = [
   { name: "Tasnim Builders", logo: "/brand/trusted%20logo/Tasnim%20Builders.jpeg" },
-  { name: "4P Digital Solutions", logo: "/brand/trusted%20logo/4pds%20logo%20web%20transparent.png" },
+  { name: "4P Digital Solutions", logo: "/brand/trusted%20logo/4pds-logo.webp" },
   { name: "Hexa", logo: "/brand/trusted%20logo/Hexa%20Logo.jpeg" },
   { name: "K.H Construction & Engineering", logo: "/brand/trusted%20logo/KH%20Contructions.jpeg" },
   { name: "Kooza", logo: "/brand/trusted%20logo/kooza.jpg" },

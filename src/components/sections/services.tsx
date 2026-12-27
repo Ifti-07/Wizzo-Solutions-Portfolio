@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Code2,
@@ -36,6 +36,78 @@ const iconMap: Record<string, LucideIcon> = {
 
 export function ServicesSection({ services = coreServices }: { services?: ServiceItem[] }) {
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  const openServiceModal = useCallback(
+    (svc: ServiceItem, triggerEl: HTMLButtonElement) => {
+      triggerRef.current = triggerEl;
+      setSelectedService(svc);
+    },
+    []
+  );
+
+  const closeServiceModal = useCallback(() => {
+    setSelectedService(null);
+    const trigger = triggerRef.current;
+    if (trigger) {
+      requestAnimationFrame(() => trigger.focus());
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!selectedService) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const focusTimer = requestAnimationFrame(() => {
+      closeButtonRef.current?.focus();
+    });
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeServiceModal();
+        return;
+      }
+
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => !el.hasAttribute("disabled") && el.offsetParent !== null);
+
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+
+        if (e.shiftKey) {
+          if (!active || active === first || !dialogRef.current.contains(active)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (!active || active === last || !dialogRef.current.contains(active)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      cancelAnimationFrame(focusTimer);
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [selectedService, closeServiceModal]);
 
   const featured = services.slice(0, 2);
   const regular = services.slice(2);
@@ -105,7 +177,7 @@ export function ServicesSection({ services = coreServices }: { services?: Servic
                 <div className="mt-5 sm:mt-8 border-t border-line pt-4 sm:pt-5">
                   <button
                     type="button"
-                    onClick={() => setSelectedService(svc)}
+                    onClick={(e) => openServiceModal(svc, e.currentTarget)}
                     className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-electric transition-colors hover:text-ink dark:hover:text-white"
                   >
                     <span>Read Full Scope &amp; Specifications</span>
@@ -154,7 +226,7 @@ export function ServicesSection({ services = coreServices }: { services?: Servic
                 <div className="mt-6 pt-4 border-t border-line/60">
                   <button
                     type="button"
-                    onClick={() => setSelectedService(svc)}
+                    onClick={(e) => openServiceModal(svc, e.currentTarget)}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-electric transition-colors hover:text-ink dark:hover:text-white"
                   >
                     <span>Details &amp; Deliverables</span>
@@ -174,21 +246,27 @@ export function ServicesSection({ services = coreServices }: { services?: Servic
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setSelectedService(null)}
+            onClick={closeServiceModal}
             className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
           >
             <motion.div
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="service-modal-title"
+              tabIndex={-1}
               initial={{ scale: 0.95, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 20 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-xl rounded-3xl border border-line bg-surface p-7 shadow-2xl md:p-8"
+              className="relative w-full max-w-xl rounded-3xl border border-line bg-surface p-7 shadow-2xl outline-none md:p-8"
             >
               <button
+                ref={closeButtonRef}
                 type="button"
-                onClick={() => setSelectedService(null)}
+                onClick={closeServiceModal}
                 aria-label="Close modal"
-                className="absolute top-5 right-5 flex h-9 w-9 items-center justify-center rounded-xl border border-line text-ink-2 transition-colors hover:border-electric hover:text-electric"
+                className="absolute top-5 right-5 flex h-9 w-9 items-center justify-center rounded-xl border border-line text-ink-2 transition-colors hover:border-electric hover:text-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
               >
                 <X size={17} />
               </button>
@@ -202,7 +280,7 @@ export function ServicesSection({ services = coreServices }: { services?: Servic
                 </span>
                 <div>
                   <span className="font-mono text-xs text-electric">PRACTICE OVERVIEW</span>
-                  <h3 className="font-display text-xl font-bold text-ink">
+                  <h3 id="service-modal-title" className="font-display text-xl font-bold text-ink">
                     {selectedService.title}
                   </h3>
                 </div>
@@ -241,16 +319,16 @@ export function ServicesSection({ services = coreServices }: { services?: Servic
               <div className="mt-8 flex items-center justify-between gap-4 border-t border-line pt-5">
                 <a
                   href="#contact"
-                  onClick={() => setSelectedService(null)}
-                  className="btn-primary inline-flex items-center justify-center gap-2 rounded-xl bg-electric px-6 py-3 text-xs font-semibold text-white shadow-md shadow-electric/20"
+                  onClick={closeServiceModal}
+                  className="btn-primary inline-flex items-center justify-center gap-2 rounded-xl bg-electric px-6 py-3 text-xs font-semibold text-white shadow-md shadow-electric/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
                 >
                   Discuss This Service with Us
                   <ArrowUpRight size={14} />
                 </a>
                 <button
                   type="button"
-                  onClick={() => setSelectedService(null)}
-                  className="text-xs font-medium text-ink-3 hover:text-ink"
+                  onClick={closeServiceModal}
+                  className="text-xs font-medium text-ink-3 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric rounded px-2 py-1"
                 >
                   Close
                 </button>

@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { db, pool } from "@/db";
 import {
   users,
@@ -142,6 +143,8 @@ export async function adminSaveJob(data: {
       await logAudit(admin.uid, "JOB_CREATE", `Created job ${data.title}`);
     }
 
+    revalidatePath("/careers");
+    revalidatePath("/sitemap.xml");
     return { ok: true };
   } catch (err: unknown) {
     return { ok: false, error: err instanceof Error ? err.message : "Failed to save opening." };
@@ -154,6 +157,8 @@ export async function adminToggleJob(id: number, open: boolean): Promise<Ok> {
     assertDb();
     await db.update(jobs).set({ open }).where(eq(jobs.id, id));
     await logAudit(admin.uid, "JOB_TOGGLE", `Job #${id} → ${open ? "open" : "closed"}`);
+    revalidatePath("/careers");
+    revalidatePath("/sitemap.xml");
     return { ok: true };
   } catch (err: unknown) {
     return { ok: false, error: err instanceof Error ? err.message : "Failed to toggle status." };
@@ -166,6 +171,8 @@ export async function adminDeleteJob(id: number): Promise<Ok> {
     assertDb();
     await db.delete(jobs).where(eq(jobs.id, id));
     await logAudit(admin.uid, "JOB_DELETE", `Deleted job #${id}`);
+    revalidatePath("/careers");
+    revalidatePath("/sitemap.xml");
     return { ok: true };
   } catch (err: unknown) {
     return { ok: false, error: err instanceof Error ? err.message : "Failed to delete opening." };
@@ -216,6 +223,7 @@ export async function adminSaveService(data: {
   if (data.id) await db.update(services).set(payload).where(eq(services.id, data.id));
   else await db.insert(services).values(payload);
   await logAudit(admin.uid, "SERVICE_SAVE", data.title);
+  revalidatePath("/");
   return { ok: true };
 }
 
@@ -224,6 +232,7 @@ export async function adminDeleteService(id: number): Promise<Ok> {
   assertDb();
   await db.delete(services).where(eq(services.id, id));
   await logAudit(admin.uid, "SERVICE_DELETE", `Service #${id}`);
+  revalidatePath("/");
   return { ok: true };
 }
 
@@ -260,6 +269,7 @@ export async function adminSaveProject(data: {
   if (data.id) await db.update(projects).set(payload).where(eq(projects.id, data.id));
   else await db.insert(projects).values(payload);
   await logAudit(admin.uid, "PROJECT_SAVE", data.title);
+  revalidatePath("/");
   return { ok: true };
 }
 
@@ -268,6 +278,7 @@ export async function adminDeleteProject(id: number): Promise<Ok> {
   assertDb();
   await db.delete(projects).where(eq(projects.id, id));
   await logAudit(admin.uid, "PROJECT_DELETE", `Project #${id}`);
+  revalidatePath("/");
   return { ok: true };
 }
 
@@ -292,6 +303,7 @@ export async function adminSavePartner(data: {
   if (data.id) await db.update(partners).set(payload).where(eq(partners.id, data.id));
   else await db.insert(partners).values(payload);
   await logAudit(admin.uid, "PARTNER_SAVE", data.name);
+  revalidatePath("/");
   return { ok: true };
 }
 
@@ -300,6 +312,7 @@ export async function adminDeletePartner(id: number): Promise<Ok> {
   assertDb();
   await db.delete(partners).where(eq(partners.id, id));
   await logAudit(admin.uid, "PARTNER_DELETE", `Partner #${id}`);
+  revalidatePath("/");
   return { ok: true };
 }
 
@@ -334,6 +347,7 @@ export async function adminSaveInsight(data: {
   if (data.id) await db.update(insights).set(payload).where(eq(insights.id, data.id));
   else await db.insert(insights).values(payload);
   await logAudit(admin.uid, "INSIGHT_SAVE", data.title);
+  revalidatePath("/");
   return { ok: true };
 }
 
@@ -342,6 +356,7 @@ export async function adminDeleteInsight(id: number): Promise<Ok> {
   assertDb();
   await db.delete(insights).where(eq(insights.id, id));
   await logAudit(admin.uid, "INSIGHT_DELETE", `Insight #${id}`);
+  revalidatePath("/");
   return { ok: true };
 }
 
@@ -388,5 +403,8 @@ export async function adminSaveSettings(pairs: Record<string, string>): Promise<
       .onConflictDoUpdate({ target: settings.key, set: { value } });
   }
   await logAudit(admin.uid, "SETTINGS_SAVE", Object.keys(pairs).join(", "));
+  revalidatePath("/");
+  revalidatePath("/privacy");
+  revalidatePath("/terms");
   return { ok: true };
 }

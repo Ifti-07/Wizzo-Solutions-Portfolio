@@ -517,7 +517,7 @@ function StageCardBody({
         >
           {String(index + 1).padStart(2, "0")}
         </span>
-        <h4 className="flex items-center gap-1 xl:gap-1.5 text-[10.5px] sm:text-[11px] xl:text-[12px] font-semibold text-ink min-w-0 truncate">
+        <p className="flex items-center gap-1 xl:gap-1.5 text-[10.5px] sm:text-[11px] xl:text-[12px] font-semibold text-ink min-w-0 truncate">
           {CategoryIcon && (
             <CategoryIcon
               size={12}
@@ -527,7 +527,7 @@ function StageCardBody({
             />
           )}
           <span className="truncate">{stage.title}</span>
-        </h4>
+        </p>
       </div>
 
       {/* Row 2: Subtitle Items (Stacked on left) + App Icons (Row on right) */}
@@ -793,9 +793,9 @@ export function HeroSection() {
           <div className="flex flex-col items-start text-left z-10 w-full max-w-full lg:max-w-[460px] xl:max-w-[510px] 2xl:max-w-[560px]">
             {/* Display Headline */}
             <motion.h1
-              initial={reduce ? { opacity: 1 } : { opacity: 0, y: 14 }}
+              initial={reduce ? { opacity: 1 } : { opacity: 1, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               className="text-[26px] leading-[31px] sm:text-[36px] sm:leading-[42px] md:text-[40px] md:leading-[46px] lg:text-[38px] lg:leading-[44px] xl:text-[48px] xl:leading-[54px] 2xl:text-[54px] 2xl:leading-[60px] font-bold tracking-tight text-ink"
             >
               <span className="block">Custom software &</span>
@@ -1127,7 +1127,7 @@ export function HeroSection() {
         {/* ------------------------------------------------------------------ */}
         <div className="mt-2 block md:hidden">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <h3 className="text-xs sm:text-sm font-semibold text-ink">5-Layer Architecture Engine</h3>
+            <h2 className="text-xs sm:text-sm font-semibold text-ink">5-Layer Architecture Engine</h2>
             <span className="text-[11px] text-electric font-medium">
               {hoveredIndex !== null
                 ? `Layer ${String(hoveredIndex + 1).padStart(2, "0")} Active`

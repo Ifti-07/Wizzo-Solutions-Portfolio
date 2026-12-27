@@ -35,9 +35,9 @@ export function TestimonialsSection() {
               <div className="mt-5 sm:mt-8 border-t border-line/70 pt-4 sm:pt-5">
                 <div className="flex items-start justify-between">
                   <div>
-                    <h4 className="font-display text-sm font-bold text-ink">
+                    <h3 className="font-display text-sm font-bold text-ink">
                       {item.clientName}
-                    </h4>
+                    </h3>
                     <p className="text-xs text-ink-3">
                       {item.role} • {item.company}
                     </p>

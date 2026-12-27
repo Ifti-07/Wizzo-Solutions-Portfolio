@@ -2,9 +2,10 @@ import type { MetadataRoute } from "next";
 import { db, pool } from "@/db";
 import { jobs } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { site } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
+const CANONICAL_URL = "https://www.wizzosolutions.com";
+
+export const revalidate = 3600;
 
 async function getOpenJobIds(): Promise<number[]> {
   if (!pool) return [];
@@ -25,19 +26,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     {
-      url: site.url,
+      url: CANONICAL_URL,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 1.0,
     },
     {
-      url: `${site.url}/careers`,
+      url: `${CANONICAL_URL}/careers`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    {
+      url: `${CANONICAL_URL}/privacy`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    },
+    {
+      url: `${CANONICAL_URL}/terms`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    },
     ...jobIds.map((id) => ({
-      url: `${site.url}/careers/apply/${id}`,
+      url: `${CANONICAL_URL}/careers/apply/${id}`,
       lastModified: now,
       changeFrequency: "weekly" as const,
       priority: 0.7,
